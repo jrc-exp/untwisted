@@ -1,0 +1,26 @@
+[workspace]
+members = [
+    "crates/untwisted-core",
+    "crates/untwisted-cuda",
+    "crates/untwisted-cli",
+    "crates/untwisted-checker",
+    "crates/untwisted-reverse",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[profile.perf]
+inherits = "release"
+opt-level = 3
+debug = "line-tables-only"
+strip = "none"
+codegen-units = 1
+lto = "thin"
+
+[profile.checked]
+inherits = "perf"
+debug-assertions = true
+overflow-checks = true

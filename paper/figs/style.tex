@@ -1,0 +1,10 @@
+\usepackage{amssymb,array,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\tikzset{knot/.style={line width=.8pt,rounded corners=1.6pt},
+  circ/.style={line width=1pt,rounded corners=1.6pt,blue!75!black},
+  circb/.style={line width=1pt,rounded corners=1.6pt,violet!80!red},
+  gap/.style={line width=3.4pt,white},
+  nxt/.style={line width=4.5pt,orange,opacity=.45,rounded corners=1.6pt}, prv/.style={line width=4.5pt,green!60!black,opacity=.4,rounded corners=1.6pt},
+  chg/.style={red!80!black,line width=1pt}, every node/.append style={font=\footnotesize}}
+\newlength{\cellw}\setlength{\cellw}{83pt}\setlength{\tabcolsep}{3pt}
+\newcommand{\cell}[2]{\begin{minipage}[b]{\cellw}\centering #2\\[3pt]{\footnotesize $\mathrm{#1}$}\end{minipage}}

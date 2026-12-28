@@ -1,0 +1,11 @@
+[package]
+name = "untwisted-cli"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+untwisted-core = { path = "../untwisted-core" }
+untwisted-cuda = { path = "../untwisted-cuda" }

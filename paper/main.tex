@@ -1,0 +1,763 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,array,booktabs,graphicx,tikz,microtype,aliascnt}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=teal!80!black,urlcolor=blue!65!black]{hyperref}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\tikzset{iso/.style={-{Stealth[length=5pt]},dashed,blue!65!black,line width=.7pt},
+  sw/.style={-{Stealth[length=5pt]},red!80!black,line width=.7pt}, every node/.append style={font=\footnotesize}}
+\newcolumntype{M}{>{\centering\arraybackslash}m{.272\textwidth}}
+\newcolumntype{A}{>{\centering\arraybackslash}m{.085\textwidth}}
+\newcommand{\flow}[2]{\includegraphics{figs/flow_#1.pdf}\par\vspace{3pt}{\footnotesize $\mathrm{#2}$}}
+\newcommand{\arr}[3]{\tikz{\draw[#1] (0,0) -- node[above,align=center]{#3} (#2,0);}}
+% #1 file name, #2 #3 #4 numbers of moves, #5 #6 #7 indices of the last diagrams of I, II, III
+\newcommand{\flowchart}[4]{\begin{tabular}{@{}M@{}A@{}M@{}A@{}M@{}}
+\flow{#1_1}{I_0} & \arr{iso}{1.1}{#2\\moves} & \flow{#1_2}{I_{#2}} & \arr{sw}{1.1}{change\\1} & \flow{#1_3}{II_0}\\[4pt]
+ & & & & \tikz{\draw[iso] (0,0) -- (0,-.75); \node[right,overlay] at (0,-.375) {#3 moves};}\\[4pt]
+\flow{#1_6}{III_{#4}} & \tikz{\draw[iso] (1.1,0) -- node[above,align=center]{#4\\moves} (0,0);} & \flow{#1_5}{III_0} &
+\tikz{\draw[sw] (1.1,0) -- node[above,align=center]{changes\\2, 3} (0,0);} & \flow{#1_4}{II_{#3}}
+\end{tabular}}
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{lemma}{theorem}
+\newtheorem{lemma}[lemma]{Lemma}
+\aliascntresetthe{lemma}
+\crefname{lemma}{Lemma}{Lemmas}
+\newaliascnt{proposition}{theorem}
+\newtheorem{proposition}[proposition]{Proposition}
+\aliascntresetthe{proposition}
+\crefname{proposition}{Proposition}{Propositions}
+\newaliascnt{corollary}{theorem}
+\newtheorem{corollary}[corollary]{Corollary}
+\aliascntresetthe{corollary}
+\crefname{corollary}{Corollary}{Corollaries}
+\theoremstyle{remark}
+\newaliascnt{remark}{theorem}
+\newtheorem{remark}[remark]{Remark}
+\aliascntresetthe{remark}
+\crefname{remark}{Remark}{Remarks}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\cs}{\mathbin{\#}}
+\newcommand{\tw}[1]{2^{[#1]}}
+\input{counts.tex}
+
+\title[Unknotting number is not additive for infinitely many knots]{Unknotting number is not additive\\ for infinitely many knots of unknotting number one}
+\author{Joseph Ryan Crawford}
+\address{Independent Researcher}
+\date{December 2026}
+\subjclass[2020]{57K10; Secondary 57K31, 57K41}
+\keywords{Unknotting number, connected sum, two-bridge knot, double branched cover, Donaldson's theorem}
+
+\begin{document}
+\begin{abstract}
+We prove that additivity of the unknotting number under connected sum fails for infinitely many knots of unknotting number one.
+For the two-bridge knots $A=C(n,1,1,1,2)$ and $B=C(3,2m,1,3)$ with $n\in\{2m,2m+1\}$ and $m\ge1$ we have $u(A)=1$ and $u(B)=3$, while $A\cs B$, with suitable mirror images, has unknotting number and four-ball crossing number exactly three.
+Additivity also fails for every knot $C(n,2,1,2)$ with $n\ge1$, of unknotting number one, and for every knot $C(4,n)$ with $n\ge3$, of unknotting number two.
+In the main families both summands vary: after three crossing changes, two circles around twist regions of different summands are parallel, and opposite twists along them cancel.
+The lower bounds are lattice obstructions, proved by hand, and they apply to the four-ball crossing number.
+Together with earlier results, this shows that at least $145$ of the $249$ prime knots through ten crossings are summands of a connected sum for which additivity fails. They include every such knot whose
+unknotting number is known to be at least three.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+The \emph{unknotting number} $u(K)$ is the least number of crossing changes, with isotopy allowed between them, that turn the knot $K$ into the
+unknot. Brittenham and Hermiller \cite{BH1} showed that it is not additive under connected sum. They call $K$ and $J$ \emph{symbionts} if
+$u(K\cs J)<u(K)+u(J)$, and conjecture that every nontrivial knot has a symbiont \cite[Conjecture~4.1]{BH2}. Symbionts pass to knots of larger
+unknotting number (\cref{cor:adj}), but this gives nothing for a knot of unknotting number one, because the only knot of smaller unknotting number
+is the unknot. Each knot of unknotting number one therefore needs a construction of its own. The figure-eight knot $4_1$ has a symbiont by \cite{BH2}, and
+infinitely many by \cite{DKT1}; the trefoil has infinitely many by \cite{DKT2}. We know of no other knot of unknotting number one for
+which a symbiont was known. This paper gives infinitely many.
+
+\subsection{Statement of results}
+Write $[a_1,\dots,a_n]^{+}=a_1+1/(a_2+1/(\cdots+1/a_n))$, and let $C(a_1,\dots,a_n)$ be the two-bridge knot with this fraction, in Conway's notation. Signatures
+are normalized so that positive knots have non-positive signature. The \emph{four-ball crossing number} $c^*(K)$ is the least number of double points of a
+normally immersed smooth disc in $B^4$ with boundary $K$; we have $|\sigma(K)|/2\le c^*(K)\le u(K)$, see \cite{OS}.
+
+In each theorem the phrase ``with suitable mirror images'' refers to one relative choice, the one in the diagrams. It is described by signatures or by double branched covers in \cref{prop:upper}.
+\Cref{tab:main} lists the first members of all families.
+
+\begin{theorem}\label{thm:A}
+For $n,m\ge1$ let $A_n=C(n,1,1,1,2)$ and $B_m=C(3,2m,1,3)$. If $n\in\{2m,2m+1\}$, then $u(A_n)=1$ and $u(B_m)=c^*(B_m)=3$, and with suitable mirror images
+\[
+ u(A_n\cs B_m)=c^*(A_n\cs B_m)=3<4=u(A_n)+u(B_m).
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:B}
+Let $m\ge2$, and let $A'_n=C(n,2,1,2)$, $B'_m=C(4,2m,1,1,2)$ and $B''_m=C(5,2m-1,1,1,1,2)$. Then $u(A'_n)=1$ for $n\ge1$, and $u(B'_m)=c^*(B'_m)=u(B''_m)=c^*(B''_m)=3$. With suitable mirror images,
+\begin{enumerate}
+\item $2\le u(A'_n\cs B'_m)\le3<4=u(A'_n)+u(B'_m)$ for $n\in\{2m,2m+1\}$;
+\item $2\le u(A'_{2m-1}\cs B''_m)\le3<4=u(A'_{2m-1})+u(B''_m)$.
+\end{enumerate}
+\end{theorem}
+
+If the first summand is kept, one twist region of the second can be varied alone.
+
+\begin{theorem}\label{thm:C}
+Let $(K,J)$ be one of the following pairs, where $j\ge1$.
+\begin{enumerate}
+\item $K=6_2$ and $J=K_j=C(4,3,2,2j)$, with $j\ne2$;
+\item $K=7_6$ and $J=L_j=C(2j+1,4,1,1,1,1,2)$.
+\end{enumerate}
+Then $u(J)=c^*(J)=3$, and with suitable mirror images $2\le u(K\cs J)\le3<4=u(K)+u(J)$. So $6_2$ and $7_6$ have infinitely many symbionts.
+\end{theorem}
+
+For $j=2$ in (1) the upper bound still holds, but $u(K_2)$ is not known; see \cref{rem:two}. Both $6_2=A'_1$ and $7_6=A'_2$ belong to the family of \cref{thm:B}. The formulas for $A_n$ and $A'_n$ also make sense for $n=0$ and give $A_0=4_1$ and $A'_0=3_1$. Since $\det A_n=8n+5$ and $\det A'_n=8n+3$, the knots in each family are
+pairwise distinct.
+
+\begin{corollary}\label{cor:inf}
+Every knot $A'_n$ with $n\ge0$, and every knot $A_n$ with $n\ge0$ and $n\ne1$, has unknotting number one and has a symbiont. In particular $6_2$, $7_6$, $7_7$, $8_{11}$, $8_{13}$, $9_{12}$, $9_{14}$, $10_7$ and $10_{10}$ do.
+\end{corollary}
+\begin{proof}
+For $A_n$ with $n\ge2$ and $A'_n$ with $n\ge1$ use \cref{thm:A,thm:B,thm:C}. For $4_1$ and $3_1$ see \cite{BH2,DKT1,DKT2}.
+\end{proof}
+
+The knot $A_1=6_3$ is the only one in these two families for which we do not know a symbiont. The next theorem concerns knots of unknotting number two.
+
+\begin{theorem}\label{thm:D}
+Let $E_n=C(4,n)$ for $n\ge1$ and $F_r=C(3,r,2,1,2)$ for $r\ge1$. Then $u(E_n)=2$ for $n\ne2$, and $u(F_r)=2$.
+\begin{enumerate}
+\item Let $(n,r)=(2m+1,2m)$ with $m\ge1$, or $n=2m$ and $r\in\{2m-1,2m\}$ with $m\ge2$. Then with suitable mirror images
+\[ 2\le u(E_n\cs F_r)\le3<4=u(E_n)+u(F_r). \]
+\item Suppose that $n=2m$ in \textup{(1)}, and that $m$ is not of the form $3x^2+2y^2-y$ with $x,y\in\Z$. Then $u(E_{2m}\cs F_r)=c^*(E_{2m}\cs F_r)=3$. This holds in particular if $m\equiv2\pmod 3$.
+\end{enumerate}
+\end{theorem}
+
+The numbers $2y^2-y$ with $y\in\Z$ are the triangular numbers $0,1,3,6,10,\dots$, and these are $0$ or $1$ modulo $3$. So the exceptions in (2) begin with $m=3,4,6,9,10,12,13$.
+\Cref{thm:D} shows that every knot $C(4,n)$ with $n\ge3$ has a symbiont. For $m=0$, the first family in (1) would begin with $E_1=5_1$ and $F_0=8_2$, which are symbionts by \cite[Theorem~1.2]{BH2}.
+
+\begin{table}[t]\centering\small
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+$K$ & $J$ & $u(K),u(J)$ & $u(K\cs J)$ & First pairs\\
+\midrule
+$A_{2m}$, $A_{2m+1}$ & $B_m$, $m\ge1$ & $1,\,3$ & $3$ & $7_7\cs9_{13}$, \,$8_{13}\cs9_{13}$, \,$9_{14}\cs11a_{341}$\\
+$A'_{2m}$, $A'_{2m+1}$ & $B'_m$, $m\ge2$ & $1,\,3$ & $2$ or $3$ & $9_{12}\cs12a_{254}$, \ $10_7\cs12a_{254}$\\
+$A'_{2m-1}$ & $B''_m$, $m\ge2$ & $1,\,3$ & $2$ or $3$ & $8_{11}\cs13a_{2761}$\\
+$6_2$ & $K_j$, $j\ne2$ & $1,\,3$ & $2$ or $3$ & $6_2\cs11a_{144}$\\
+$7_6$ & $L_j$, $j\ge1$ & $1,\,3$ & $2$ or $3$ & $7_6\cs13a_{2697}$\\
+$E_{2m+1}$ & $F_{2m}$, $m\ge1$ & $2,\,2$ & $2$ or $3$ & $7_3\cs10_{25}$, \ $9_4\cs12a_{740}$\\
+$E_{2m}$ & $F_{2m-1}$, $F_{2m}$, $m\ge2$ & $2,\,2$ & $3$\rlap{$^\ast$} & $8_3\cs11a_{224}$, \,$8_3\cs12a_{740}$\\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{The pairs in \cref{thm:A,thm:B,thm:C,thm:D}. ${}^\ast$If $m$ is an exception in \cref{thm:D}(2), then $2$ or $3$.}\label{tab:main}
+\end{table}
+
+The four-ball crossing number is invariant under concordance. So every knot concordant to one of the knots $J$ of \cref{thm:A,thm:B,thm:C}, or to one of the sums in \cref{thm:A} or \cref{thm:D}(2), also has
+unknotting number at least $3$.
+
+\begin{corollary}[compare {\cite[Lemma~3.1]{BH2}}]\label{cor:adj}
+Let $(K,J)$ be a pair from \cref{thm:A,thm:B,thm:C,thm:D}, with the mirror images used there. Suppose that $K'$ can be turned into $K$ by $u(K')-u(K)$ crossing changes. Then
+$u(K'\cs J)<u(K')+u(J)$.
+\end{corollary}
+\begin{proof}
+$u(K'\cs J)\le (u(K')-u(K))+u(K\cs J)<u(K')+u(J)$.
+\end{proof}
+
+Brittenham and Hermiller \cite[Corollary~3.4]{BH2} show that at least $92$ of the $249$ nontrivial prime knots through ten crossings have a symbiont. \Cref{cor:adj}
+raises this count.
+
+\begin{corollary}\label{cor:count}
+At least $145$ of the $249$ nontrivial prime knots through ten crossings have a symbiont. Besides the $92$ knots of \cite{BH2}, these are
+\begin{enumerate}
+\item the nine knots of unknotting number one named in \cref{cor:inf};
+\item the $41$ knots $7_3$, $8_3$, $8_5$, $9_4$, $9_{11}$, $9_{25}$, $9_{29}$, $9_{36}$, $9_{37}$, $9_{41}$, $9_{43}$, $10_3$, $10_8$, $10_{16}$, $10_{21}$, $10_{22}$, $10_{24}$, $10_{28}$, $10_{29}$, $10_{38}$, $10_{39}$, $10_{50}$, $10_{52}$, $10_{56}$, $10_{65}$, $10_{67}$, $10_{70}$, $10_{78}$, $10_{81}$,
+$10_{85}$, $10_{87}$, $10_{90}$, $10_{93}$, $10_{96}$, $10_{97}$, $10_{98}$, $10_{108}$, $10_{110}$, $10_{123}$, $10_{138}$, $10_{165}$ of unknotting number two;
+\item the knots $9_3$, $10_{49}$ and $10_{142}$ of unknotting number three.
+\end{enumerate}
+\end{corollary}
+
+For the three knots in (3) the existence of a symbiont was left open in \cite[Section~3]{BH2}. So every prime knot through ten crossings whose unknotting number is known to be at least three has a symbiont.
+
+\subsection{The idea}\label{sec:idea}
+For \cref{thm:C} we twist along a circle around a twist region of one summand, disjoint from the crossing changes, as in \cite{DKT1,DKT2}. If the circle is unlinked from the knot at the end, the twists disappear.
+For \cref{thm:A,thm:B,thm:D} we use a circle $t_1$ around a twist region of the first summand and a circle $t_2$ around a twist region of the second. After three crossing changes neither circle is unlinked from the
+resulting unknot. But the two circles are parallel, so twists along $t_1$ cancel opposite twists along $t_2$, and the two regions can be
+lengthened together. This is why the index of the first summand follows that of the second. The cancellation is Osoinach's annulus twist \cite{Oso}; the new point is that circles around twist regions of
+different summands become parallel.
+
+For the lower bounds we glue a definite plumbing with boundary $-\Sigma(J)$ to a $4$-manifold that Nagel and Owens \cite{NO} construct from an immersed disc, where $\Sigma(J)$ is the double branched cover. By Donaldson's theorem the plumbing lattice then embeds in a
+standard lattice $\Z^N$, with two orthogonal vectors of square $2$ in its complement. We show by hand that there is no such embedding.
+
+\subsection{Relation to earlier work}
+Dranowski, Kabkov and Tubbenhauer \cite[Theorem~5B.2]{DKT1} proved that $u(4_1\cs D_k)=u(D_k)=3$ for $D_0=9_{10}$ and $D_k=C(3,3,3,2,k)$ with $k\ge2$ even, and found a family of Montesinos knots with the same property.
+So exact unknotting numbers of sums that fail additivity were known when one summand is $4_1$; in \cref{thm:A} and \cref{thm:D}(2) both summands vary. For the trefoil they found infinitely many symbionts \cite{DKT2}. Machine searches for counterexamples to additivity are described in \cite{ABD,DHJM}.
+
+Our lower bounds follow the strategy of \cite{DKT1,DKT2}, with the filling of Nagel and Owens \cite{NO}, whose theorem is stated for immersed discs; this is why the bounds are four-dimensional. McCoy and Park \cite[Theorem~6]{MP} give the same kind of
+obstruction for the Goeritz lattice of an alternating link, and use it to show that additivity holds for a special alternating sum $K$ with $u(K)=|\sigma(K)|/2$ \cite[Corollary~3]{MP}. The counting criterion
+\cite[Lemma~5E.1]{DKT1} does not decide the cases needed here, and we solve the embedding problems directly.
+Some of the values $u(J)=3$ were known: $u(9_{13})=3$ is due to Owens \cite{Owe}, and $u=3$ for
+$11a_{144}$, $12a_{254}$, $13a_{2697}$ and $13a_{2761}$ to Gebel and Prangley \cite{GP}; see also \cite{Lee,KI}. The proofs given here do not use them.
+
+\subsection*{AI declaration}
+Large language models were used extensively in this work: Gemini Neon 4, Astra 6.3 and Claude Opus 5.6. The search programs that
+found the first pairs were written with language models. Under the author's direction, Claude found the infinite families, found and
+wrote the proofs, wrote the verification programs, searched the literature, and drafted this text. Drafts were reviewed by language
+models only. The author takes full responsibility for the contents.
+
+\section{The upper bounds}\label{sec:upper}
+
+\subsection{The summands}
+Changing one crossing in a twist region with $a$ crossings replaces $a$ by $a-2$. A two-bridge knot with fraction $p/q$, where $p=\pm1$, is the unknot; here $q=0$ is allowed.
+
+\begin{lemma}\label{lem:uk}
+\begin{enumerate}
+\item $u(A_n)=u(A'_n)=1$ for all $n\ge1$.
+\item $u(E_n)\le2$ for $n\ge1$, and $u(F_r)\le2$ for $r\ge1$.
+\item Each of $B_m$ with $m\ge1$, $B'_m$ and $B''_m$ with $m\ge2$, and $K_j$ and $L_j$ with $j\ge1$ has unknotting number at most $3$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) One change in the fourth region of $A_n$ gives $[n,1,1,-1,2]^{+}$. From the right, the tails are $2$, $-\frac12$, $-1$, $0$, so the fraction is $n+1/0=1/0$, the unknot. In the same way
+$A'_n$ becomes $[n,2,-1,2]^{+}$, with tails $2$, $-\frac12$, $0$, so the fraction is $1/0$. The knots are nontrivial because their determinants are $8n+5$ and $8n+3$.
+
+(2) Two changes in the first region of $E_n$ give $[0,n]^{+}=\frac1n$. One change in the first and one in the fourth region of $F_r$ give $[1,r,2,-1,2]^{+}=1$.
+
+(3) Three changes give
+\begin{gather*}
+ B_m:\ [1,2m,1,-1]^{+}=1,\qquad B'_m:\ [0,2m,1,1,0]^{+}=\tfrac1{2m+1},\\
+ B''_m:\ [1,2m-1,1,1,-1,2]^{+}=1,\qquad K_j:\ [2,-1,2,2j]^{+}=\tfrac1{2j+1},\\
+ L_j:\ [2j+1,2,-1,1,1,1,0]^{+}=\tfrac10 .\qedhere
+\end{gather*}
+\end{proof}
+
+\subsection{Twisting along circles}
+Let $t$ be an unknot in the complement of a knot $K$, bounding a disc that meets $K$ in two points of opposite sign. Twisting $k$ times along this disc is $-1/k$ surgery on $t$; it inserts $k$ full twists, that is $2|k|$
+crossings, in the two strands.
+
+\begin{lemma}\label{lem:twist}
+Let $K$ be a knot, and let $t$, or $t_1$ and $t_2$, be unknots in its complement that bound disjoint discs as above. Suppose that $c$ crossing changes of $K$, in balls disjoint from these circles, with isotopies of the
+link between them, turn $K$ into an unknot $U$.
+\begin{enumerate}
+\item If in the end $t$ bounds a disc disjoint from $U$, then $c$ crossing changes unknot each knot obtained from $K$ by twisting along $t$.
+\item If in the end $t_1$ and $t_2$ bound an annulus $R$ disjoint from $U$, and have linking number $0$, then $c$ crossing changes unknot each knot obtained from $K$ by twisting $k$ times along $t_1$ and
+$-k$ times along $t_2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Carry out the surgeries at every stage. Isotopies of the link give isotopies of the twisted knots, and the crossing changes take place away from the circles, so they give crossing changes of the twisted
+knots (compare \cite[Lemma~2.2]{BMM}). It remains to see that $U$ is still an unknot after the surgeries. This is clear in (1).
+
+In (2) the annulus $R$ meets the boundary tori of $t_1$ and $t_2$ in their preferred longitudes $\lambda_1$ and $\lambda_2$, because $\mathrm{lk}(t_1,t_2)=0$. A $k$-fold Dehn twist along $R$, in the right direction,
+is a homeomorphism of the exterior of $t_1\cup t_2$ that is the identity outside a neighbourhood of $R$, and it takes the meridians $\mu_1$ and $\mu_2$ to $\mu_1-k\lambda_1$ and $\mu_2+k\lambda_2$. These are the slopes of the surgeries with coefficients $-1/k$ and $1/k$.
+So it extends to a homeomorphism from $S^3$ to the surgered manifold that fixes $U$. This is the annulus twist of Osoinach \cite{Oso}; see also \cite[Lemma~2.1]{AT}.
+\end{proof}
+
+\subsection{The diagram sequences}
+We describe isotopies by the following move, which contains the Reidemeister moves as special cases.
+
+\begin{lemma}\label{lem:move}
+Let $D$ and $D'$ be link diagrams on $S^2$. Suppose that $D$ contains an open arc that is the over-strand at
+every crossing it meets, that $D'$ contains such an arc, and that after deleting these arcs the two
+diagrams, with their two loose ends, agree. Then $D$ and $D'$ represent isotopic links. The same holds
+with ``under'' in place of ``over''.
+\end{lemma}
+\begin{proof}
+Both arcs can be pushed into the part of $S^3$ above the projection sphere, which is a ball, and there two unknotted arcs
+with the same end points are isotopic relative to their ends. The rest of the diagram stays fixed.
+\end{proof}
+
+\begin{figure}[t]\centering
+\flowchart{A0}{\nAzI}{\nAzII}{\nAzIII}
+\caption{Unknotting $A_{2m}\cs B_m$. The circle $t_1$ (blue) surrounds the first twist region of $A_{2m}$, and $t_2$ (violet) the second twist region of $B_m$. In $\mathrm{I}_0$ these two regions have no crossings, and
+$2m$ crossings are to be inserted at each circle. Solid red arrows change the circled crossings. Dashed arrows are isotopies, given move by move
+in \cref{app:seq}. In the last diagram the two circles are parallel, and the knot is trivial.}\label{fig:A0}
+\end{figure}
+
+\begin{figure}[t]\centering
+\flowchart{D0}{\nDzI}{\nDzII}{\nDzIII}
+\caption{Unknotting $E_{2m+1}\cs F_{2m}$, with the conventions of \cref{fig:A0}; one crossing of the second twist region of $E_{2m+1}$ lies outside $t_1$. Here $t_1$ surrounds the second twist region of $E_{2m+1}$, and $t_2$ the second twist region of $F_{2m}$. Without the circles, the figure shows three crossing changes that unknot
+$5_1\cs8_2$, a pair of \cite{BH2}.}\label{fig:D0}
+\end{figure}
+
+\begin{proposition}\label{prop:seq}
+\begin{enumerate}
+\item For each of the eight sums in \cref{tab:signs}, let $\widehat K\cup t_1\cup t_2$ be the link in the first diagram $\mathrm{I}_0$ of the sequence named there. Three crossing changes on $\widehat K$, in balls disjoint from $t_1\cup t_2$, with isotopies of the link between them, turn
+$\widehat K$ into an unknot $U$ such that $t_1$ and $t_2$ bound an annulus disjoint from $U$ and have linking number $0$.
+\item For each pair in \cref{thm:C} there is a link $(K\cs J)\cup t$, where $t$ surrounds the twist region of $J$ whose length depends on $j$, that is turned into a trivial link by three crossing changes on the knot component, in balls
+disjoint from $t$, with isotopies of the link between them.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) \Cref{fig:A0,fig:D0} show two of the sequences in outline, and \cref{app:seq} lists all diagrams of all eight. Consecutive diagrams with the same Roman numeral differ by one move of \cref{lem:move}. The changed crossings are crossings of the
+knot with itself, so the changes take place away from the circles. In the last diagram of the sequence $\mathrm{III}$, the curve $t_1$ has no self-crossing and $t_2$ is a parallel copy of $t_1$ in the diagram: each strand of the knot that
+meets one of them crosses both, and passes over both or under both. So the strip between them lifts to an annulus disjoint from the knot, and the
+linking number is $0$. The sequence $\mathrm{IV}$ of the appendix takes the knot component of this last diagram, without the circles, to a diagram with at most two crossings. A knot with such a diagram is trivial.
+
+(2) The sequences have the same form. They are given in the ancillary files, with $\nSix$ moves for $6_2$ and $\nSeven$ moves for $7_6$. The last diagram has two crossings, and $t$ is on the same side of the knot at both, so
+it is a trivial link.
+
+Each of these statements compares finite combinatorial objects; \cref{sec:check} describes how we checked them.
+\end{proof}
+
+\begin{table}[t]\centering\small
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{7pt}
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Sum & $m_0$ & $t_1$ & $t_2$ & Moves in $\mathrm{I}$, $\mathrm{II}$, $\mathrm{III}$ & Section\\
+\midrule
+$A_{2m}\cs B_m$ & $0$ & $-1/k$ & $1/k$ & $\nAzI$, $\nAzII$, $\nAzIII$ & \ref{app:A0}\\
+$A_{2m+1}\cs B_m$ & $0$ & $-1/k$ & $1/k$ & $\nAoI$, $\nAoII$, $\nAoIII$ & \ref{app:A1}\\
+$A'_{2m}\cs B'_m$ & $0$ & $1/k$ & $-1/k$ & $\nBI$, $\nBII$, $\nBIII$ & \ref{app:B}\\
+$A'_{2m+1}\cs B'_m$ & $1$ & $1/k$ & $-1/k$ & $\nBoI$, $\nBoII$, $\nBoIII$ & \ref{app:B1}\\
+$A'_{2m-1}\cs B''_m$ & $1$ & $1/k$ & $-1/k$ & $\nBtI$, $\nBtII$, $\nBtIII$ & \ref{app:B2}\\
+$E_{2m+1}\cs F_{2m}$ & $0$ & $1/k$ & $-1/k$ & $\nDzI$, $\nDzII$, $\nDzIII$ & \ref{app:D0}\\
+$E_{2m}\cs F_{2m-1}$ & $1$ & $-1/k$ & $1/k$ & $\nDoI$, $\nDoII$, $\nDoIII$ & \ref{app:D1}\\
+$E_{2m}\cs F_{2m}$ & $1$ & $-1/k$ & $1/k$ & $\nDtI$, $\nDtII$, $\nDtIII$ & \ref{app:D2}\\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{The sequences with two circles. The diagram $\mathrm{I}_0$ shows the member $m=m_0$ of the family. Surgery on $t_1$ and $t_2$ with the coefficients in the table, where $k=m-m_0$, gives the member $m$.
+The circle $t_1$ surrounds the first twist region of $A_n$ and $A'_n$, and the second one of $E_n$; the circle $t_2$ surrounds the second twist region of the other summand.}\label{tab:signs}
+\end{table}
+
+\begin{proposition}\label{prop:upper}
+The upper bounds $u\le3$ for the connected sums in \cref{thm:A,thm:B,thm:C,thm:D} hold, with the following mirror images, up to taking the mirror image of the whole sum. Here $\Sigma$ is the double branched cover and $S^3_r(U)$ is $r$-surgery on the unknot.
+\begin{enumerate}
+\item In \cref{thm:A}, $\sigma(A_n)=0$, $\sigma(B_m)=4$ and $-\Sigma(A_n)=S^3_{(8n+5)/8}(U)$.
+\item In \cref{thm:B,thm:C}, the two summands have signatures of opposite sign, of absolute values $2$ and $4$.
+\item In \cref{thm:D} with $n$ odd, the two summands have signatures of opposite sign, both of absolute value $4$.
+\item In \cref{thm:D} with $n=2m$, $\sigma(E_{2m})=0$, $\sigma(F_r)=4$ and $-\Sigma(E_{2m})=S^3_{(8m+1)/(6m+1)}(U)$.
+\end{enumerate}
+All these sums have unknotting number at least $2$.
+\end{proposition}
+\begin{proof}
+The first diagram of each sequence, twisted along its circles, is the connected sum of the standard diagrams of the two knots. To see this for all values of the parameter at once, insert two crossings at each circle and mark them. An isomorphism
+of diagrams takes each marked pair to two consecutive crossings of the twist region that is to be lengthened (\cref{sec:check}). The two marked crossings are joined by exactly two edges. So we may replace the pair by a longer row of such crossings on both
+sides, and the isomorphism extends. For two circles, the inserted twists have opposite handedness: in the diagrams as drawn, they are given by surgery with the coefficients in \cref{tab:signs}.
+So \cref{lem:twist} applies, by \cref{prop:seq}.
+
+Lengthening a twist region does not change the handedness of the diagram, so the mirror images can be read off from one member of each family. In (2) and (3) they are determined by the signatures, which we computed from the diagrams (\cref{sec:check}). In the diagrams for (1) and (4) the second summand has signature $-4$, so there we pass to the mirror image of the whole sum. The first summand has signature $0$, and we use Goeritz lattices \cite{GL}. The two checkerboard surfaces of an alternating diagram of a knot $J$ give a positive and a negative definite
+lattice, and both are intersection forms of $4$-manifolds with boundary $\Sigma(J)$. Changing the sign of the negative one gives a positive definite lattice for $-\Sigma(J)$. For the standard diagram of a two-bridge knot this is the lattice of the linear positive definite plumbing with boundary $-\Sigma(J)$, so its rank
+distinguishes the two mirror images when the ranks differ. For $B_m$ and $F_r$ with signature $4$ the lattice for $-\Sigma$ has rank $2m+3$ and $r+2$, respectively (\cref{tab:data}). In the diagrams the lattice
+for $-\Sigma(A_n)$ has rank $3$. For $n\ge2$ this is the rank of the plumbing $P(n+1,3,3)$ with boundary $S^3_{(8n+5)/8}(U)$, and not of the one for the other mirror image, $P(\tw{n-1},3,3,2)$. The lattice for $-\Sigma(E_{2m})$ has rank $4$. For $m\ge3$ this is the rank of the plumbing
+$P(2,2,2,2m+1)$ with boundary $S^3_{(8m+1)/(6m+1)}(U)$, and not of the one for the other mirror image, $P(\tw{2m-1},5)$.
+
+The last statement holds because two-bridge knots are prime \cite{Schu}, and so are knots with unknotting number one \cite{Sch}.
+\end{proof}
+
+\section{The lower bounds}\label{sec:lower}
+
+\subsection{Double branched covers}
+Let $[a_1,\dots,a_n]^{-}=a_1-1/(a_2-1/(\cdots-1/a_n))$, and let $P(a_1,\dots,a_n)$ be the linear plumbing of
+disc bundles over $S^2$ with these Euler numbers. It is simply connected, and its boundary is the
+$[a_1,\dots,a_n]^{-}$-surgery on the unknot. We write $\tw{s}$ for a string of $s$ entries equal to $2$.
+
+\begin{table}[ht]\centering\small
+\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+$J$ & $p/q$ & Even string & Positive string\\
+\midrule
+$B_m$ & $(24m+13)/(8m+3)$ & $2,2,2m+2,4$ & $4,\tw{2m-1},3,2,2$\\
+$B'_m$ & $(40m+17)/(10m+3)$ & $2,2,2,2m+2,2,-2$ & $5,\tw{2m-1},3,3$\\
+$B''_m$ & $(80m-7)/(50m-5)$ & $2,-2,-2,2m,2,2,2,2$ & $2,3,3,\tw{2m-2},6$\\
+$K_j$ & $(60j+13)/(14j+3)$ & $2,2,2,4,-2,2j$ & $5,2,2,4,\tw{2j-1}$\\
+$L_j$ & $(120j+73)/(120j+13)$ & $2j+2,2,2,2,2,-2,-2,2$ & $\tw{2j},6,3,3,2$\\
+$E_{2m+1}$ & $(8m+5)/(2m+1)$ & $2,2,2,2m+2$ & $5,\tw{2m}$\\
+$F_r$ & $(24r+17)/(8r+3)$ & $2,2,r+2,2,2,-2$ \ or\ $2,2,r+1,-2,2,2$ & $4,\tw{r-1},4,3$\\
+\midrule
+$A_n$ & $(8n+5)/8$ & $-n,2,2,-2$ \ or\ $-(n+1),-2,2,2$ & $n+1,3,3$\\
+$E_{2m}$ & $(8m+1)/(6m+1)$ & $4,-2m$ & $2,2,2,2m+1$\\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\caption{Double branched covers. Here $-\Sigma(J)=S^3_{p/q}(U)$; the even string describes $\Sigma(J)$, and the positive string $-\Sigma(J)$. The parameters are $m\ge1$ for $B_m$, $B'_m$ and $E_{2m}$, $m\ge2$ for $B''_m$, $m\ge0$ for $E_{2m+1}$, and $j,r,n\ge1$. Where there are two even strings, the first is for even and the second for odd $r$ or $n$.}\label{tab:data}
+\end{table}
+
+\begin{lemma}\label{lem:top}
+For one mirror image of each knot $J$ in \cref{tab:data}, the manifold $\Sigma(J)$ is the boundary of the plumbing on the even string, and $-\Sigma(J)=S^3_{p/q}(U)$ bounds the simply connected, positive definite plumbing on the positive
+string. This mirror image has signature $0$ for $A_n$ and $E_{2m}$, and signature $4$ for all other knots in the table.
+\end{lemma}
+\begin{proof}
+The positive string has $[\,\cdot\,]^{-}=p/q$ and the even string has $[\,\cdot\,]^{-}=p/(p-q)$, or $-p/8$ for $A_n$. This is a direct computation with the tails of the continued fractions, and $p$ is the numerator of the Conway fraction of $J$ and $q$ is
+$\pm$ its denominator or the inverse of that, modulo $p$. Let $S$ be the linear plumbing of annuli on the even string, the
+$i$-th with $a_i/2$ full twists; it is an oriented surface. The double cover of $B^4$ branched along a pushed-in copy
+of $S$ is the plumbing on the even string, and its intersection form is the symmetrized Seifert form of $S$
+\cite{GL}. A two-bridge knot is determined up to mirror image by its double branched cover up to orientation \cite{Schu,HR}. Hence $\partial S$ is $J$ or its mirror image, with $\Sigma(\partial S)=S^3_{p/(p-q)}(U)=-S^3_{p/q}(U)$. Its signature is that of the plumbing form, which is
+the number of positive tails minus the number of negative ones. All tails of the positive string are positive, so that plumbing is positive definite.
+\end{proof}
+
+From now on the knots in \cref{tab:data} are these mirror images.
+
+\subsection{The embedding problem}
+We use the following theorem, which concerns immersed discs and not only crossing changes.
+
+\begin{theorem}[Nagel--Owens {\cite[Theorem~1 and Lemma~2.2]{NO}}, for knots]\label{thm:no}
+Suppose that a knot $K$ bounds a properly normally immersed disc in $B^4$ with $c_+$ positive and $c_-$ negative
+double points. Then $c_+\ge-\sigma(K)/2$. If equality holds, then $\Sigma(K)$ bounds a smooth negative definite $4$-manifold $W$ with
+$b_2(W)=2c_--\sigma(K)$, and $H_2(W;\Z)$ contains $c_++c_-$ classes of square $-2$, represented by pairwise disjoint
+spheres, whose images span a primitive sublattice of $H_2(W;\Z)/\mathrm{Tors}$.
+\end{theorem}
+
+An embedding of a lattice $\Lambda$ of rank $N-4$ in $\Z^{N}$ is \emph{admissible} if the orthogonal complement contains two vectors $\rho_1,\rho_2$ of square $2$ with disjoint supports.
+
+\begin{proposition}\label{prop:embed}
+Let $J$ be a knot with $\sigma(J)=4$, and let $X$ be a simply connected, positive definite, smooth $4$-manifold with boundary $-\Sigma(J)$. If $c^*(J)\le2$, then the lattice $H_2(X;\Z)$ has an admissible embedding.
+\end{proposition}
+\begin{proof}
+The mirror image $\overline J$ has signature $-4$ and bounds an immersed disc with $c_++c_-\le2$ double points. By
+\cref{thm:no}, $c_+\ge2$, so $c_+=2$ and $c_-=0$, and we get $W$ with $\partial W=\Sigma(\overline J)=-\Sigma(J)$ and
+$b_2(W)=4$. Then $Z=X\cup(-W)$ is a closed smooth positive definite
+$4$-manifold with $b_2(Z)=N:=b_2(X)+4$, as $\Sigma(J)$ is a rational homology sphere. By Donaldson's theorem
+\cite{Don}, $H_2(Z;\Z)/\mathrm{Tors}\cong\Z^{N}$. The forms of $X$ and $-W$ are nondegenerate, so $H_2(X;\Z)$ and
+$H_2(-W;\Z)/\mathrm{Tors}$ embed, orthogonally to each other. The two spheres give orthogonal vectors $\rho_1,\rho_2$ of square $2$ in the second lattice.
+
+A vector of square $2$ in $\Z^N$ is $\pm e\pm e'$ for two distinct unit vectors, so the supports of $\rho_1,\rho_2$ are equal or disjoint.
+Suppose that they are equal. Then $x=\frac12(\rho_1+\rho_2)$ is, up to sign, a unit vector. It is orthogonal to $H_2(X;\Z)$, so a class in
+$H_2(Z;\Z)$ representing $x$ maps to $0$ in $H_2(Z,-W;\Z)\cong H_2(X,\partial X;\Z)\cong \mathrm{Hom}(H_2(X;\Z),\Z)$, where we use $H_1(X;\Z)=0$.
+Hence $x$ comes from $H_2(-W;\Z)$, although $x$ is not in the span of $\rho_1$ and $\rho_2$ while $2x$ is. This contradicts primitivity.
+\end{proof}
+
+\subsection{Normal form}
+Let $\Lambda\subset\Z^N$ be an admissible embedding of a sum of linear plumbing lattices. We use the plumbing basis, with signs chosen so that neighbours have product $-1$; all other products of different basis vectors are $0$. After an automorphism of $\Z^N$ we have
+$\rho_1=y_1-y_2$ and $\rho_2=y_3-y_4$ for unit vectors $y_i$. Put $f_1=y_1+y_2$ and $f_2=y_3+y_4$.
+
+\begin{lemma}\label{lem:normal}
+\begin{enumerate}
+\item The part of each vector of $\Lambda$ in $\langle y_1,\dots,y_4\rangle$ is a combination of $f_1$ and $f_2$. A basis vector of square $2$ that has a neighbour is zero on $y_1,\dots,y_4$.
+\item Let $c_1,\dots,c_s$ be consecutive basis vectors of square $2$. Unless $s=2$, suppose that $c_1$ has a neighbour $v$ other than $c_2$. Then after an automorphism $c_i=e_i-e_{i+1}$ for all $i$, where $e_1,\dots,e_{s+1}$ are unit vectors different from the $y_i$.
+\item With $c_i$ as in (2), a vector orthogonal to all $c_i$ is constant on $e_1,\dots,e_{s+1}$. If its product is $-1$ with $c_1$ and $0$ with the other $c_i$, its coordinates there are $l-1,l,\dots,l$. If its product is $-1$ with $c_s$ and $0$ with
+the others, they are $l,\dots,l,l+1$.
+\item A vector of square $2$ orthogonal to all $c_i$ is zero on $e_1,\dots,e_{s+1}$ if $s\ge2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(1) Vectors orthogonal to $\rho_1$ and $\rho_2$ are constant on $\{y_1,y_2\}$ and on $\{y_3,y_4\}$. If a vector of square $2$ is not zero there, it is $\pm f_1$ or $\pm f_2$, and its product with every vector of $\Lambda$ is even; but its product with a neighbour is $-1$.
+(2) Two vectors of square $2$ with product $-1$ share exactly one coordinate, so we may take $c_1=e_1-e_2$ and $c_2=e_2-e_3$, and then $c_3$ is $e_3-e_4$ or $-e_1-e_2$. As $v\cdot c_1=-1$, the first two coordinates
+of $v$ are $l-1$ and $l$, so in the second case $v\cdot c_3=1-2l\ne0$, a contradiction. For $i\ge3$ the vector $c_{i+1}$ is orthogonal to $c_1,\dots,c_{i-1}$, hence constant and so zero on $e_1,\dots,e_i$, and $c_{i+1}\cdot c_i=-1$ gives
+$c_{i+1}=e_{i+1}-e_{i+2}$ after renaming. The $e_i$ are different from the $y_i$ by (1). (3) and (4) are clear, since a vector of square $2$ cannot be constant and nonzero on three coordinates.
+\end{proof}
+
+We write the $e$-coordinates of a vector in brackets, and use small Latin and Greek letters for integers.
+
+\subsection{The sums $A_n\cs B_m$}
+
+\begin{proposition}\label{prop:B}
+$c^*(B_m)\ge3$ for all $m\ge1$.
+\end{proposition}
+\begin{proof}
+Otherwise $P(4,\tw{2m-1},3,2,2)$ has an admissible embedding in $\Z^{2m+7}$. Call the basis $v,c_1,\dots,c_{2m-1},w,a,b$. By \cref{lem:normal}, $a=x_1-x_2$, $b=x_2-x_3$ and $c_i=e_i-e_{i+1}$, and the $x_i$, $y_i$ and
+$e_1,\dots,e_{2m}$ are $2m+7$ different unit vectors, so they are all of them. Hence
+\begin{align*}
+ v&=k(x_1+x_2+x_3)+pf_1+qf_2+[\,l-1,l,\dots,l\,],\\
+ w&=(d-1)x_1+d(x_2+x_3)+rf_1+tf_2+[\,s,\dots,s,s+1\,].
+\end{align*}
+The number $T=(2m-1)s^2+(s+1)^2$ is odd. Since $3=w^2=(d-1)^2+2d^2+2r^2+2t^2+T$, the number $d$ is odd. As $(d-1)^2+2d^2\ge6$ for odd $d\ne1$, we get $d=1$, $T=1$ and $r=t=0$. So $s=0$, or $m=1$ and $s=-1$; in the second case we apply the
+automorphism $e_1\mapsto-e_2$, $e_2\mapsto-e_1$, which fixes $c_1$, and get $s=0$. Now $w=x_2+x_3+e_{2m}$, and $0=v\cdot w=2k+l$. From
+\[
+ 4=v^2=3k^2+2p^2+2q^2+(l-1)^2+(2m-1)l^2
+\]
+with $l=-2k$ we get $k=0$, because otherwise the right side is at least $3+4$. Then $l=0$ and $2p^2+2q^2=3$, a contradiction.
+\end{proof}
+
+\begin{proposition}\label{prop:AB}
+$c^*(A_n\cs B_m)\ge3$ for all $n,m\ge1$, for the mirror images in \cref{tab:data}.
+\end{proposition}
+\begin{proof}
+The signature of the sum is $4$, and $-\Sigma(A_n\cs B_m)$ bounds the boundary connected sum of the plumbings on $4,\tw{2m-1},3,2,2$ and $n+1,3,3$. If $c^*(A_n\cs B_m)\le2$, then by \cref{prop:embed} the
+orthogonal sum of the two lattices has an admissible embedding in $\Z^{2m+10}$. Call the basis $v,c_i,w,a,b$ as before, and $g,h_1,h_2$ with squares $n+1,3,3$. The unit vectors are the $x_i,y_i,e_i$ as before and three more, $z_1,z_2,z_3$.
+
+\emph{Claim: each of $h_1,h_2$ is of the form $\pm f_i\pm z_{i'}$.} Suppose this holds. Vectors of $\Lambda$ have even product with $f_1$ and $f_2$. So $h_1\cdot h_2=-1$ implies that $h_1$ and $h_2$ have the same $z_{i'}$. Then $g\cdot h_1$ and $g\cdot h_2$ are
+both congruent modulo $2$ to the $z_{i'}$-coordinate of $g$. But $g\cdot h_1=-1$ and $g\cdot h_2=0$, a contradiction.
+
+To prove the claim, write
+\begin{align*}
+ v&=k(x_1+x_2+x_3)+pf_1+qf_2+[\,l-1,l,\dots,l\,]+V,\\
+ w&=(d-1)x_1+d(x_2+x_3)+rf_1+tf_2+[\,s,\dots,s,s+1\,]+V',\\
+ h&=\kappa(x_1+x_2+x_3)+\pi f_1+\chi f_2+[\,\varepsilon,\dots,\varepsilon\,]+Y
+\end{align*}
+for $h\in\{h_1,h_2\}$, with $V,V',Y$ in the span of the $z_i$. Let $T$ be as in the last proof; it is odd, so $T\ge1$. As $w^2=3$, either $d=1$ or $d=0$.
+
+\emph{Case $d=1$.} Then $T=1$, $r=t=0$, $V'=0$, and as before we may take $w=x_2+x_3+e_{2m}$. Again $0=v\cdot w=2k+l$ and $v^2=4$ give $k=l=0$. So $v=-e_1+v'$, where $v'=pf_1+qf_2+V$ has square $3$. From $0=h\cdot w=2\kappa+\varepsilon$ and
+$3=h^2\ge3\kappa^2+2m\varepsilon^2$ we get $\kappa=\varepsilon=0$. So $h=\pi f_1+\chi f_2+Y$ also has square $3$, and $0=v\cdot h=v'\cdot h$. A vector of square $3$ of this form is $\pm f_i\pm z_{i'}$ or $\pm z_1\pm z_2\pm z_3$, and one of the second kind has odd product with every one
+of either kind. So $h$ is of the first kind.
+
+\emph{Case $d=0$.} Then $2r^2+2t^2+T+V'^2=2$ with $T$ odd, so $T=1$, $r=t=0$ and $V'^2=1$. As before we may take $w=-x_1+e_{2m}+z_1$. Write $Y=Y_1z_1+Y_2z_2+Y_3z_3$ and $V=V_1z_1+V_2z_2+V_3z_3$. Then $0=h\cdot w=-\kappa+\varepsilon+Y_1$. If $\kappa\ne0$, then $3=h^2\ge3\kappa^2$ shows that all other coordinates of $h$ are $0$, a contradiction. So
+$\kappa=0$ and $Y_1=-\varepsilon$. If $\varepsilon=0$, then $3=2\pi^2+2\chi^2+Y_2^2+Y_3^2$, and $3$ is not a sum of two squares, so $h=\pm f_i\pm z_2$ or $\pm f_i\pm z_3$. If $\varepsilon\ne0$, then $3\ge 2m\varepsilon^2+\varepsilon^2$ gives $m=1$ and $h=\pm(e_1+e_2-z_1)$. In
+that case $0=v\cdot h$ gives $V_1=2l-1$, and $0=v\cdot w=-k+l+V_1$ gives $k=3l-1$. But then
+\[
+ 4=v^2\ge3(3l-1)^2+(l-1)^2+l^2+(2l-1)^2\ge5 ,
+\]
+a contradiction. This proves the claim.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:A}]
+By \cref{lem:uk,prop:B}, $u(A_n)=1$ and $3\le c^*(B_m)\le u(B_m)\le3$. The mirror images in \cref{prop:upper} are those in \cref{tab:data}, so \cref{prop:upper,prop:AB} give $3\le c^*(A_n\cs B_m)\le u(A_n\cs B_m)\le3$.
+\end{proof}
+
+\begin{remark}
+\Cref{prop:AB} holds for all $n$ and $m$, but three crossing changes are only shown to suffice for $n\in\{2m,2m+1\}$. Additivity of $c^*$ also fails for the pairs in \cref{thm:A}: the knot $A_n$ is not slice, because
+$8n+5$ is not a square, so $c^*(A_n)=1$. This is less surprising, since the sum of any knot with its reversed mirror image is slice.
+\end{remark}
+
+\subsection{The knots $B'_m$ and $B''_m$}
+
+\begin{proposition}\label{prop:B2}
+$c^*(B'_m)\ge3$ for all $m\ge2$.
+\end{proposition}
+\begin{proof}
+Otherwise $P(5,\tw{2m-1},3,3)$ has an admissible embedding in $\Z^{2m+6}$. Call the basis $v,c_1,\dots,c_{2m-1},w,h$. The unit vectors are the $y_i$, $e_1,\dots,e_{2m}$ and two more, $z_1,z_2$. The vector $h$ is constant on
+the $e_i$, and $3<2m$, so it is zero there. As $3$ is not a sum of two squares, $h=\pm f_i\pm z_{i'}$, and we may take $h=f_1+z_1$. Write
+\[
+ v=pf_1+qf_2+[\,l-1,l,\dots,l\,]+V_1z_1+V_2z_2,\quad w=rf_1+tf_2+[\,s,\dots,s,s+1\,]+W_1z_1+W_2z_2 .
+\]
+From $w\cdot h=2r+W_1=-1$, the number $W_1$ is odd. The $e$-part of $w$ has odd square, so $w^2=3$ leaves $1$ for it and $2$ for the rest. As $m\ge2$ this gives $s=0$, and as $W_1$ is odd, $W_1^2=W_2^2=1$ and $r=t=0$. So $W_1=-1$, and we may take
+$w=e_{2m}-z_1+z_2$. Now $0=v\cdot h=2p+V_1$ and $0=v\cdot w=l-V_1+V_2$ give $V_1=-2p$ and $V_2=-2p-l$, and
+\[
+ 5=v^2=2p^2+2q^2+(l-1)^2+(2m-1)l^2+4p^2+(2p+l)^2 .
+\]
+Modulo $2$ this reads $1\equiv1+l$, so $l$ is even. If $l\ne0$, the right side is at least $(2m-1)l^2\ge12$. If $l=0$, then $10p^2+2q^2=4$, which has no solution.
+\end{proof}
+
+For $m=1$ the knot $B'_1=10_{14}$ has unknotting number $2$, and an admissible embedding exists.
+
+\begin{proposition}\label{prop:B3}
+$c^*(B''_m)\ge3$ for all $m\ge2$.
+\end{proposition}
+\begin{proof}
+Otherwise $P(2,3,3,\tw{2m-2},6)$ has an admissible embedding in $\Z^{2m+6}$. Call the basis $c,v,w,a_1,\dots,a_{2m-2},g$. By \cref{lem:normal}, $a_i=x_i-x_{i+1}$, and $c$ is zero on $x_1,\dots,x_{2m-1}$ and on the $y_i$. So $c=e_1-e_2$ for two further unit vectors,
+and there is one more unit vector, $z$. We write the $x$-coordinates of a vector in brackets.
+
+\emph{The vector $v$.} It is constant on the $x_i$, and its coordinates on $e_1,e_2$ are $\delta-1,\delta$. As $(\delta-1)^2+\delta^2$ is $1$ or at least $5$, it is $1$, and after the automorphism $e_1\mapsto-e_2$, $e_2\mapsto-e_1$, which fixes $c$, we may assume $\delta=0$. The other coordinates of $v$ have
+square sum $2$. The $2m-1\ge3$ equal coordinates on the $x_i$ are therefore $0$, so the rest of $v$ is $pf_1+qf_2+\zeta z$ with $2p^2+2q^2+\zeta^2=2$. Hence $\zeta=0$, and we may take $v=-e_1+f_1$.
+
+\emph{The vector $w$.} Write $w=\gamma(e_1+e_2)+rf_1+tf_2+[\,s-1,s,\dots,s\,]+\omega z$. From $-1=v\cdot w=-\gamma+2r$ we see that $\gamma$ is odd. As $w^2=3$, this gives $\gamma^2=1$ and
+\[
+ 2r^2+2t^2+(s-1)^2+(2m-2)s^2+\omega^2=1 .
+\]
+Since $2m-2\ge2$, we get $s=0$ and $r=t=\omega=0$. So $\gamma=1$ and $w=e_1+e_2-x_1$.
+
+\emph{The vector $g$.} Write $g=\varepsilon(e_1+e_2)+\pi f_1+\chi f_2+[\,\kappa,\dots,\kappa,\kappa+1\,]+Gz$. Then $0=v\cdot g=-\varepsilon+2\pi$ and $0=w\cdot g=2\varepsilon-\kappa$, so $\varepsilon=2\pi$ and $\kappa=4\pi$. Hence
+\[
+ 6=g^2=10\pi^2+2\chi^2+(2m-2)(4\pi)^2+(4\pi+1)^2+G^2 .
+\]
+So $\pi=0$ and $2\chi^2+G^2=5$, which has no solution.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:B}]
+This follows from \cref{lem:uk,prop:upper,prop:B2,prop:B3}.
+\end{proof}
+
+\subsection{The knots $K_j$ and $L_j$}
+
+\begin{proposition}\label{prop:K}
+If $P(5,2,2,4,\tw{2j-1})$ has an admissible embedding, then $j=2$, and the embedding is unique up to automorphisms of $\Z^{11}$. So $c^*(K_j)\ge3$ for $j\ne2$.
+\end{proposition}
+\begin{proof}
+Call the basis $v,a,b,w,c_1,\dots,c_{2j-1}$. As before $a=x_1-x_2$, $b=x_2-x_3$, $c_i=e_i-e_{i+1}$, and the $x_i,y_i,e_1,\dots,e_{2j}$ are all $2j+7$ unit vectors. So
+\begin{align*}
+ v&=(k-1)x_1+k(x_2+x_3)+pf_1+qf_2+[\,s,\dots,s\,],\\
+ w&=d(x_1+x_2)+(d+1)x_3+rf_1+tf_2+[\,l-1,l,\dots,l\,].
+\end{align*}
+From $v^2=5$ we see that $(k-1)^2$ is odd, so $k$ is even. As $(k-1)^2+2k^2\le5$, we get $k=0$ and
+\begin{equation}\label{eq:v}
+ p^2+q^2+js^2=2 .
+\end{equation}
+From $w^2=4$ we see that $(d+1)^2+(l-1)^2+l^2$ is even, so $d$ is even. As $2d^2+(d+1)^2\le4$, we get $d=0$ and
+\begin{equation}\label{eq:w}
+ 2r^2+2t^2+(l-1)^2+(2j-1)l^2=3 .
+\end{equation}
+Now $0=v\cdot w=2pr+2qt+s(2jl-1)$. So $s$ is even, and \eqref{eq:v} gives $s=0$ and $p^2=q^2=1$. Hence $pr+qt=0$ and $r^2=t^2$. Then $4r^2\le3$ by
+\eqref{eq:w}, so $r=t=0$ and $(l-1)^2+(2j-1)l^2=3$. The value $l=0$ gives $1$; $l=-1$ and $|l|\ge2$ give at least $5$. So $l=1$ and $2j-1=3$, that is, $j=2$.
+Finally, replacing $y_1,y_2$ by $-y_1,-y_2$ changes the sign of $p$ and of $\rho_1$ only, and similarly for $q$ and $\rho_2$. So we may take $p=1$ and $q=-1$, and all vectors are determined.
+\end{proof}
+
+\begin{remark}\label{rem:two}
+For $j=2$ the embedding exists: take $v=-x_1+f_1-f_2$ and $w=x_3+e_2+e_3+e_4$. We do not know $u(K_2)$ or $c^*(K_2)$; each is $2$ or $3$. The knot $K_2=C(4,3,2,4)$ is $13a_{4275}$, of
+determinant $133$, and KnotInfo \cite{KI} lists $u(K_2)$ as $2$ or $3$. In our computation the correction-term obstruction of \cite{Owe} does not
+exclude $u(K_2)=2$ either. We also checked that no two crossing
+changes in the alternating $13$-crossing diagram unknot $K_2$. If $u(K_2)=3$, then additivity fails for $j=2$ as well.
+\end{remark}
+
+\begin{proposition}\label{prop:L}
+$c^*(L_j)\ge3$ for all $j\ge1$.
+\end{proposition}
+\begin{proof}
+Otherwise $P(\tw{2j},6,3,3,2)$ has an admissible embedding in $\Z^{2j+8}$. Call the basis $c_{2j},\dots,c_1,v,w,h,b$. By \cref{lem:normal}, $c_i=e_i-e_{i+1}$ for $i\le2j$, and $b=x_1-x_2$ with $x_1,x_2$ different from the $e_i$ and $y_i$. There is one more unit vector, $z$. Write
+\begin{align*}
+ v&=[\,l-1,l,\dots,l\,]+pf_1+qf_2+k(x_1+x_2)+\zeta z,\\
+ w&=[\,s,\dots,s\,]+rf_1+tf_2+d(x_1+x_2)+\omega z,\\
+ h&=[\,\varepsilon,\dots,\varepsilon\,]+\pi f_1+\chi f_2+\delta x_1+(\delta+1)x_2+\eta z .
+\end{align*}
+In $h^2=3$ the $x$-part is $1$ or at least $5$, so it is $1$. The $2j+1\ge3$ equal coordinates $\varepsilon$ are then $0$, and $2\pi^2+2\chi^2+\eta^2=2$. So $\eta=0$ and we may take $h=f_1+x_2$, where for $\delta=-1$ we first apply $x_1\mapsto-x_2$, $x_2\mapsto-x_1$, which fixes $b$. Next
+$w\cdot h=2r+d=-1$, so $d$ is odd, and $w^2=3$ gives $d^2=1$ and $\omega^2=1$ with all other coordinates $0$. So $d=-1$, and we may take $w=-x_1-x_2+z$. Now $0=v\cdot h=2p+k$ and $-1=v\cdot w=-2k+\zeta$. So $k$ is even, and as $2k^2\le6$ we get
+$k=0$, $p=0$ and $\zeta=-1$. Finally
+\[
+ 6=v^2=(l-1)^2+2jl^2+2q^2+1 .
+\]
+Modulo $2$, $l$ is even. If $l=0$ then $q^2=2$, and if $l\ne0$ the right side is at least $1+8j+1>6$. Both are impossible.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:C}]
+This follows from \cref{lem:uk,prop:upper,prop:K,prop:L}. The knots in each family are distinct, because their determinants are.
+\end{proof}
+
+\subsection{The sums $E_{2m}\cs F_r$}
+
+\begin{proposition}\label{prop:EF}
+Let $m\ge2$ and $r\in\{2m-1,2m\}$, and take the mirror images in \cref{tab:data}. If $c^*(E_{2m}\cs F_r)\le2$, then $m=3x^2+2y^2-y$ for some $x,y\in\Z$.
+\end{proposition}
+\begin{proof}
+The signature of the sum is $4$, and $-\Sigma(E_{2m}\cs F_r)$ bounds the boundary connected sum of the plumbings on $2,2,2,2m+1$ and $4,\tw{r-1},4,3$. By \cref{prop:embed}, the orthogonal sum of the two lattices has an admissible embedding in $\Z^{r+10}$.
+Call the basis $c_3,c_2,c_1,g$ and $v,d_1,\dots,d_{r-1},w,h$. Here $r\ge3$. By \cref{lem:normal}, $c_i=e_i-e_{i+1}$ and $d_i=x_i-x_{i+1}$, where $e_1,\dots,e_4$, $x_1,\dots,x_r$ and the $y_i$ are different unit vectors. There are two more, $z_1$ and $z_2$. Put $\xi=x_1+\dots+x_r$, and write
+$\langle\,\cdot\,\rangle$ for the $x$-coordinates of a vector and $[\,\cdot\,]$ for the $e$-coordinates.
+
+\emph{The vector $h$.} It is constant on the $e_i$ and on the $x_i$. As $h^2=3<4$, it is zero on the $e_i$. If it is not zero on the $x_i$, then $r=3$ and $h=\pm\xi$. The $x$-coordinates of $w$ are $s,s,s+1$ for some $s$, and those of $v$ are $l-1,l,l$ for some $l$. So $-1=w\cdot h=\pm(3s+1)$ gives $h=-\xi$, and then $v\cdot h=1-3l\ne0$,
+a contradiction. So $h$ is a combination of $f_1,f_2,z_1,z_2$. As $3$ is not a sum of two squares, we may take $h=f_1+z_1$.
+
+\emph{The vectors $v$ and $w$.} Their $x$-parts are not zero. They are constant on the four $e_i$ and have square $4$, so they are zero there. Write
+\begin{align*}
+ v&=\langle\,l-1,l,\dots,l\,\rangle+pf_1+qf_2+V_1z_1+V_2z_2,\\
+ w&=\langle\,s,\dots,s,s+1\,\rangle+\rho f_1+\tau f_2+W_1z_1+W_2z_2 .
+\end{align*}
+From $0=v\cdot h=2p+V_1$ and $2p^2+V_1^2=6p^2\le3$ we get $p=V_1=0$. So $v^2=4$ and $v\cdot w=0$ read
+\begin{gather}
+ (l-1)^2+(r-1)l^2+2q^2+V_2^2=4,\label{eq:EFv}\\
+ rls-s+l+2q\tau+V_2W_2=0.\label{eq:EFvw}
+\end{gather}
+From $-1=w\cdot h=2\rho+W_1$ and $2\rho^2+W_1^2\le3$ we get $(\rho,W_1)=(-1,1)$ or $(\rho,W_1)=(0,-1)$.
+
+\emph{Case $(\rho,W_1)=(-1,1)$.} Then $w^2=4$ gives $(r-1)s^2+(s+1)^2+2\tau^2+W_2^2=1$. As $r\ge3$, this means $s=\tau=W_2=0$. By \eqref{eq:EFvw}, $l=0$, and \eqref{eq:EFv} gives $q^2=V_2^2=1$. After changing the signs of $y_3,y_4$ and of $z_2$, if necessary, we have
+\[
+ v=-x_1+f_2+z_2,\qquad w=x_r-f_1+z_1,\qquad h=f_1+z_1 .
+\]
+Now write $g=[\,a-1,a,a,a\,]+b\xi+\pi f_1+\chi f_2+G_1z_1+G_2z_2$. The products of $g$ with $h$, $w$ and $v$ are $0$, that is, $2\pi+G_1=0$, $b-2\pi+G_1=0$ and $-b+2\chi+G_2=0$. So $G_1=-2\pi$, $b=4\pi$ and $G_2=4\pi-2\chi$, and
+\[
+ 2m+1=g^2=4a^2-2a+1+16r\pi^2+6\pi^2+2\chi^2+(4\pi-2\chi)^2 .
+\]
+If $\pi\ne0$, the right side is greater than $16r\ge32m-16>2m+1$. So $\pi=0$ and $m=3\chi^2+2a^2-a$.
+
+\emph{Case $(\rho,W_1)=(0,-1)$.} We show that this is impossible. Now $w^2=4$ gives
+\begin{equation}\label{eq:EFw}
+ (r-1)s^2+(s+1)^2+2\tau^2+W_2^2=3 .
+\end{equation}
+As $r\ge3$, \eqref{eq:EFv} gives $l\in\{0,1\}$, with $q^2=V_2^2=1$ if $l=0$. In the same way \eqref{eq:EFw} gives $s\in\{0,-1\}$, with $\tau^2=1$ and $W_2=0$ if $s=0$, and with $\tau=0$ and $r-1+W_2^2=3$ if $s=-1$.
+
+If $s=0$, then \eqref{eq:EFvw} reads $l+2q\tau=0$. So $l=0$ and $q\tau=0$, but $q^2=\tau^2=1$, a contradiction.
+
+If $s=-1$, then \eqref{eq:EFvw} reads $V_2W_2=(r-1)l-1$. For $r=4$ we have $W_2=0$ and $3l=1$, a contradiction. So $r=3$, $m=2$ and $W_2^2=1$. If $l=1$, then $V_2^2=1$, and \eqref{eq:EFv} gives $2q^2=1$, a contradiction. So $l=0$ and $V_2=-W_2$, and we may take
+\[
+ v=-x_1+f_2+z_2,\qquad w=-x_1-x_2-z_1-z_2 .
+\]
+With $g$ as above, the products with $h$, $w$ and $v$ give $G_1=-2\pi$, $-2b-G_1-G_2=0$ and $-b+2\chi+G_2=0$. So $G_2=2\pi-2b$ and $3b=2(\pi+\chi)$. In particular $b$ is even, and $3b^2\le g^2=5$ gives $b=0$. So $\chi=-\pi$ and $G_2=2\pi$, and
+\[
+ 5=g^2=4a^2-2a+1+12\pi^2 .
+\]
+So $\pi=0$ and $2a^2-a=2$, which has no solution.
+\end{proof}
+
+\begin{remark}
+If $m=3\chi^2+2a^2-a$, the vectors $h$, $v$ and $w$ of the first case, together with $g=[\,a-1,a,a,a\,]+\chi f_2-2\chi z_2$, define an admissible embedding. So the method gives no information for these $m$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:D}]
+By \cref{lem:top}, $|\sigma(F_r)|=4$, and $|\sigma(E_n)|=4$ for odd $n$. So these knots have unknotting number $2$ by \cref{lem:uk}. Let $m\ge2$. By a theorem of McCoy \cite{McC}, an alternating knot with unknotting number one can be unknotted
+by one crossing change in any alternating diagram; for two-bridge knots see also \cite{KM}. One change in the standard diagram of $E_{2m}=C(4,2m)$ gives $C(2,2m)$ or $C(4,2m-2)$, of determinant $4m+1$ or $8m-7$. Neither is $1$, so $u(E_{2m})=2$.
+
+The bounds in (1) are those of \cref{prop:upper}. In (2) the mirror images in \cref{prop:upper} are those in \cref{tab:data}, so $3\le c^*(E_{2m}\cs F_r)\le u(E_{2m}\cs F_r)\le3$ by \cref{prop:EF,prop:upper}. Finally, $2y^2-y$ is $0$ or $1$ modulo $3$, so the exceptional values of $m$ are not $2$ modulo $3$.
+\end{proof}
+
+\section{Knots through ten crossings}\label{sec:table}
+
+\begin{proof}[Proof of \cref{cor:count}]
+The nine knots in (1) have a symbiont by \cref{cor:inf}, and $7_3=E_3$, $8_3=E_4$, $9_4=E_5$ and $10_3=E_6$ by \cref{thm:D}. None of them is among the $92$ knots of \cite{BH2}.
+
+Suppose that $u(K')=2$, and that one crossing change turns $K'$ into a knot of unknotting number one that has a symbiont, or into the mirror image of such a knot. Then $K'$ has a symbiont, as in \cref{cor:adj}. The program \texttt{check\_adjacency.py} changes each crossing of minimal diagrams
+of the $131$ knots through ten crossings that KnotInfo \cite{KI} lists with unknotting number two, and identifies the results. With the nine knots in (1) it finds the other $37$ knots in (2), which are not among the knots listed in \cite[Section~3]{BH2}.
+
+The remaining prime knots through ten crossings with unknotting number three and without a known symbiont are $9_3$, $10_{49}$ and $10_{142}$, by \cite[Section~3]{BH2}. One crossing change turns each of them into $7_3$, up to mirror images. For $9_3=C(6,3)$ this is a change in the first
+twist region, which gives $C(4,3)=7_3$. For $10_{49}$ and $10_{142}$ the program finds such a crossing in the diagrams of \cite{KI}. So $F_2=10_{25}$, or its mirror image, is a symbiont of all three.
+\end{proof}
+
+As a control, the same program started from the pairs used in \cite{BH2} returns exactly $92$ knots, and it reproduces their list of the $24$ knots adjacent to $4_1$. The $145$ knots are $11$ of the $79$ knots with unknotting number one, namely $3_1$, $4_1$ and the nine above, $105$ of the $131$ with unknotting number two,
+and all $25$ and $4$ with unknotting numbers three and four. For the other ten knots only $u\in\{2,3\}$ is known \cite{KI}.
+
+The first knots of unknotting number one for which we do not know a symbiont are $5_2$, $6_1$ and $6_3$. The knot $6_3$ is $A_1$, the one member of the families $A_n$ and $A'_n$ that our constructions miss. We also do not know whether the sums in \cref{thm:B,thm:C} and in \cref{thm:D} with odd $n$ have unknotting number $2$ or $3$. Their signatures
+are $0$ or $\pm2$, so an immersed disc with two double points need not give equality in \cref{thm:no}, and \cref{prop:embed} does not apply.
+
+\section{Computer verification}\label{sec:check}
+
+The families were found from single pairs, which came from computer searches over diagrams of connected sums in the spirit of \cite{BH1,BH2}. The
+circles were found afterwards, by comparing link complements with SnapPy \cite{SnapPy}, and the sequences by a separate search. The proofs depend on a computer only through the finite checks in \cref{prop:seq}, the comparison of the first diagrams with standard ones and the signatures in
+\cref{prop:upper}, and the identification of knots in the proof of \cref{cor:count}. The lower bounds are proved by hand.
+
+The following programs and the diagrams, as planar diagram codes, are ancillary files.
+
+\medskip
+\begin{center}\small
+\begin{tabular}{@{}lp{.72\textwidth}@{}}
+\toprule
+Program & What it checks\\
+\midrule
+\texttt{check\_moves.py} & For all ten sequences: every code is a planar diagram of a link with the right number of components; consecutive diagrams satisfy \cref{lem:move}; the crossing changes
+are as stated and there are three; the last diagram is a trivial link (one circle), or its circles are parallel and its knot is trivial (two circles).\\[2pt]
+\texttt{check\_family.py} & Inserting the twists in the first diagrams gives the standard diagrams of the connected sums, by the comparison of marked diagrams in \cref{prop:upper} and again directly for parameters up to $8$; the twists along $t_1$ and $t_2$ are opposite; the signatures of the summands and the ranks of the Goeritz lattices in \cref{prop:upper}.\\[2pt]
+\texttt{check\_lattice.py} & The continued fractions in \cref{lem:uk,tab:data}, for parameters below $300$; and, by exhaustive search for small parameters, \cref{prop:B,prop:AB,prop:B2,prop:B3,prop:K,prop:L,prop:EF}.\\[2pt]
+\texttt{check\_adjacency.py} & The adjacencies in the proof of \cref{cor:count}, and the two controls mentioned there.\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+
+\noindent The first and third programs use only the Python standard library. The second needs Spherogram, which is part of SnapPy, and the fourth needs SnapPy and the KnotInfo database \cite{KI}. A further program, \texttt{draw.py}, produces the figures.
+
+As an independent check, the program \texttt{check\_signs.py} tests the signs in \cref{tab:signs} for three members of each family by surgery in SnapPy: any other choice
+of signs gives the wrong knot, the stated twists turn the last diagrams into the unknot, and twists of equal sign turn them into nontrivial knots. SnapPy and KnotInfo \cite{KI} were also used to find the names of the knots in the tables. The computations quoted in \cref{rem:two} are not used in any proof and are not among the ancillary files.
+
+\appendix
+\crefalias{section}{appendix}
+\section{The isotopies move by move}\label{app:seq}
+
+We show all diagrams used in the proof of \cref{prop:seq}(1), row by row. The layout can change
+more than the diagram does. To follow a move of \cref{lem:move}, use the shading: the
+strand shaded orange in one diagram is the strand shaded green in the next, and the rest of the diagram is the same. Where a strand
+meets no crossing, only a short piece of an edge is shaded. The circle $t_1$ is blue and $t_2$ is violet; circled crossings are changed next. The sequence $\mathrm{IV}$ starts with the last diagram of $\mathrm{III}$, with the circles deleted; this diagram $\mathrm{IV}_0$ is not drawn again.
+
+\input{sheets.tex}
+
+\begin{thebibliography}{DHJM26}
+\bibitem[ABD+25]{ABD} T. Applebaum, S. Blackwell, A. Davies, T. Edlich, A. Juh\'asz, M. Lackenby, N. Toma\v{s}ev and D. Zheng, \emph{The unknotting number, hard unknot diagrams, and reinforcement learning},
+ preprint, version 2, 2025. \href{https://arxiv.org/abs/2409.09032}{arXiv:2409.09032}.
+\bibitem[AT16]{AT} T. Abe and M. Tange, \emph{A construction of slice knots via annulus twists}, Michigan Math. J. \textbf{65} (2016), no.~3, 573--597. \href{https://arxiv.org/abs/1305.7492}{arXiv:1305.7492}.
+\bibitem[BH25]{BH1} M. Brittenham and S. Hermiller, \emph{Unknotting number is not additive under connected sum},
+ Ann. of Math. (2) \textbf{204} (2026), no.~2, 795--817. \href{https://arxiv.org/abs/2506.24088}{arXiv:2506.24088}.
+\bibitem[BH26]{BH2} M. Brittenham and S. Hermiller, \emph{Unknotting number and connected sums: the knots $4_1$ and $5_1$},
+ preprint, version 2, 2026. \href{https://arxiv.org/abs/2601.18757}{arXiv:2601.18757}.
+\bibitem[BMM25]{BMM} K. L. Baker, Y. Miyazawa and K. Motegi, \emph{Asymptotic behavior of unknotting numbers of links in a twist family},
+ Topology Appl. \textbf{367} (2025), 109350. \href{https://arxiv.org/abs/2504.03867}{arXiv:2504.03867}.
+\bibitem[CDGW]{SnapPy} M. Culler, N. M. Dunfield, M. Goerner and J. R. Weeks, \emph{SnapPy, a computer program for studying the
+ geometry and topology of $3$-manifolds}, \url{https://snappy.computop.org}.
+\bibitem[DHJM26]{DHJM} Y. Dai, O. Hayman, A. Juh\'asz and L. Morellato, \emph{Computations of the slice genus and the unknotting number of links via machine learning},
+ preprint, 2026. \href{https://arxiv.org/abs/2610.10206}{arXiv:2610.10206}.
+\bibitem[DKT26a]{DKT1} A. Dranowski, Y. Kabkov and D. Tubbenhauer, \emph{RL unknotter, hard unknots and unknotting number},
+ preprint, version 6, 2026. \href{https://arxiv.org/abs/2603.07955}{arXiv:2603.07955}.
+\bibitem[DKT26b]{DKT2} A. Dranowski, Y. Kabkov and D. Tubbenhauer, \emph{Unknotting number is strictly subadditive for the trefoil},
+ preprint, 2026. \href{https://arxiv.org/abs/2611.29233}{arXiv:2611.29233}.
+\bibitem[Don87]{Don} S. K. Donaldson, \emph{The orientation of Yang--Mills moduli spaces and $4$-manifold topology},
+ J. Differential Geom. \textbf{26} (1987), no.~3, 397--428.
+\bibitem[GL78]{GL} C. McA. Gordon and R. A. Litherland, \emph{On the signature of a link}, Invent. Math. \textbf{47} (1978), 53--69.
+\bibitem[GP26]{GP} J. Gebel and W. Prangley, \emph{Obstructing unknotting number two for some alternating knots},
+ preprint, 2026. \href{https://arxiv.org/abs/2608.25256}{arXiv:2608.25256}.
+\bibitem[HR85]{HR} C. Hodgson and J. H. Rubinstein, \emph{Involutions and isotopies of lens spaces}, in: Knot theory and manifolds
+ (Vancouver, 1983), Lecture Notes in Math. \textbf{1144}, Springer, 1985, 60--96.
+\bibitem[KM86]{KM} T. Kanenobu and H. Murakami, \emph{Two-bridge knots with unknotting number one}, Proc. Amer. Math. Soc. \textbf{98} (1986), no.~3, 499--502.
+\bibitem[Lee26]{Lee} S.-J. Lee, \emph{Computation of unknotting numbers: which knot breaks the Bernhard--Jablan conjecture},
+ preprint, 2026. \href{https://arxiv.org/abs/2609.09861}{arXiv:2609.09861}.
+\bibitem[LM]{KI} C. Livingston and A. H. Moore, \emph{KnotInfo: table of knot invariants}, \href{https://knotinfo.org}{\texttt{knotinfo.org}}, version of December 16, 2026.
+\bibitem[McC17]{McC} D. McCoy, \emph{Alternating knots with unknotting number one}, Adv. Math. \textbf{305} (2017), 757--802.
+\bibitem[MP26]{MP} D. McCoy and J. Park, \emph{Special alternating links of minimal unlinking number}, preprint, version 2, 2026. \href{https://arxiv.org/abs/2603.10732}{arXiv:2603.10732}.
+\bibitem[NO15]{NO} M. Nagel and B. Owens, \emph{Unlinking information from $4$-manifolds}, Bull. Lond. Math. Soc. \textbf{47} (2015), no.~6, 964--979.
+ \href{https://arxiv.org/abs/1503.03092}{arXiv:1503.03092}.
+\bibitem[OS16]{OS} B. Owens and S. Strle, \emph{Immersed disks, slicing numbers and concordance unknotting numbers},
+ Comm. Anal. Geom. \textbf{24} (2016), no.~5, 1107--1138. \href{https://arxiv.org/abs/1311.6702}{arXiv:1311.6702}.
+\bibitem[Oso06]{Oso} J. K. Osoinach, Jr., \emph{Manifolds obtained by surgery on an infinite number of knots in $S^3$}, Topology \textbf{45} (2006), no.~4, 725--733.
+\bibitem[Owe08]{Owe} B. Owens, \emph{Unknotting information from Heegaard Floer homology}, Adv. Math. \textbf{217} (2008), no.~5, 2353--2376.
+ \href{https://arxiv.org/abs/math/0506485}{arXiv:math/0506485}.
+\bibitem[Sch85]{Sch} M. G. Scharlemann, \emph{Unknotting number one knots are prime}, Invent. Math. \textbf{82} (1985), no.~1, 37--55.
+\bibitem[Schu56]{Schu} H. Schubert, \emph{Knoten mit zwei Br\"ucken}, Math. Z. \textbf{65} (1956), 133--170.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,10 @@
+[package]
+name = "untwisted-cuda"
+edition.workspace = true
+version.workspace = true
+
+[dependencies]
+anyhow = "1"
+cudarc = { version = "0.19.10", default-features = false, features = ["std", "driver", "nvrtc", "dynamic-loading", "cuda-12080"] }
+untwisted-core = { path = "../untwisted-core" }
+serde = { version = "1", features = ["derive"] }

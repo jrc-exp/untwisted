@@ -1,0 +1,25 @@
+# Strict whitelist: keep local scratch/campaign artifacts, build targets,
+# virtualenvs, videos, and draft emails completely out of version control.
+/*
+
+!.gitignore
+!LICENSE
+!README.md
+!Cargo.toml
+!Cargo.lock
+
+!crates/
+crates/**/target/
+**/__pycache__/
+*.pyc
+
+!paper/
+paper/emails/
+paper/**/__pycache__/
+
+!certificates/
+certificates/**/__pycache__/
+
+!scripts/
+scripts/*
+!scripts/verify_bridge_cert.py
